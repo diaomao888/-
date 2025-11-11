@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神秘塔罗牌占卜</title>
+    <style>
+        :root {
+            --primary-color: #4a2c6d;
+            --secondary-color: #b88acb;
+            --accent-color: #e6c9ff;
+            --text-color: #f5f5f5;
+            --card-bg: #2d1b42;
+            --shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a0b2e, #3d2352);
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            color: var(--accent-color);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .control-panel {
+            flex: 1;
+            min-width: 300px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .reading-area {
+            flex: 2;
+            min-width: 300px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            min-height: 500px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        
+        select, textarea, button {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+        
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 15px center;
+            background-size: 16px;
+        }
+        
+        button {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .spread-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .card {
+            width: 120px;
+            height: 200px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+        
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-front {
+            background: linear-gradient(135deg, #6d3b9e, #4a2c6d);
+            border: 2px solid var(--accent-color);
+        }
+        
+        .card-back {
+            background: linear-gradient(135deg, #2d1b42, #1a0b2e);
+            transform: rotateY(180deg);
+            border: 2px solid var(--secondary-color);
+        }
+        
+        .card-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .card-position {
+            font-size: 0.8rem;
+            color: var(--secondary-color);
+            margin-top: 5px;
+        }
+        
+        .card-meaning {
+            font-size: 0.75rem;
+            margin-top: 10px;
+            text-align: left;
+            line-height: 1.3;
+        }
+        
+        .spread-layout {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .card-slot {
+            width: 100px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+        }
+        
+        .interpretation {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        .interpretation h3 {
+            color: var(--accent-color);
+            margin-bottom: 10px;
+        }
+        
+        .history {
+            margin-top: 30px;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .card {
+                width: 100px;
+                height: 160px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>神秘塔罗牌占卜</h1>
+            <p class="subtitle">探索未知，揭示命运，让塔罗牌指引你前行</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="control-panel">
+                <div class="form-group">
+                    <label for="spread-type">选择牌阵</label>
+                    <select id="spread-type">
+                        <option value="single">单张牌阵（当前状况）</option>
+                        <option value="three">三张牌阵（过去-现在-未来）</option>
+                        <option value="celtic">凯尔特十字牌阵（全面分析）</option>
+                        <option value="relationship">关系牌阵（人际关系）</option>
+                        <option value="career">事业牌阵（职业发展）</option>
+                        <option value="horseshoe">马蹄铁牌阵（问题分析）</option>
+                        <option value="tree">生命之树牌阵（灵性成长）</option>
+                        <option value="year">年度运势牌阵（全年展望）</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="question">您的问题（可选）</label>
+                    <textarea id="question" rows="3" placeholder="请输入您想询问塔罗牌的问题..."></textarea>
+                </div>
+                
+                <button id="draw-cards">抽取塔罗牌</button>
+                
+                <div class="spread-info" id="spread-description">
+                    <h3>单张牌阵</h3>
+                    <p>此牌阵适合快速了解当前状况或简单问题的答案。它提供直接明了的指引，帮助你聚焦于当前最重要的方面。</p>
+                </div>
+            </div>
+            
+            <div class="reading-area">
+                <h2>您的塔罗牌解读</h2>
+                
+                <div class="spread-layout" id="spread-layout">
+                    <!-- 牌阵布局将根据选择动态生成 -->
+                    <div class="card-slot">1</div>
+                </div>
+                
+                <div class="cards-container" id="cards-container">
+                    <!-- 抽出的牌将在这里显示 -->
+                </div>
+                
+                <div class="interpretation" id="interpretation">
+                    <h3>牌阵解读</h3>
+                    <p>请先抽取塔罗牌以获得解读。</p>
+                </div>
+                
+                <div class="history">
+                    <h3>历史记录</h3>
+                    <div id="history-list">
+                        <!-- 历史记录将在这里显示 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 塔罗牌数据
+        const tarotCards = [
+            { name: "愚者", upright: "新的开始,自由精神,冒险", reversed: "鲁莽,风险,犹豫不决" },
+            { name: "魔术师", upright: "意志力,创造力,技能", reversed: "操纵,欺骗,未使用的潜力" },
+            { name: "女祭司", upright: "直觉,神秘,无意识", reversed: "秘密,压抑,肤浅" },
+            { name: "女皇", upright: "丰饶,养育,感性", reversed: "依赖,停滞,过度放纵" },
+            { name: "皇帝", upright: "权威,结构,控制", reversed: "专制,僵化,控制欲" },
+            { name: "教皇", upright: "信仰,传统,灵性", reversed: "教条,传统束缚,拒绝信仰" },
+            { name: "恋人", upright: "爱情,和谐,关系", reversed: "不平衡,误解,选择困难" },
+            { name: "战车", upright: "意志力,胜利,自我控制", reversed: "缺乏方向,侵略,失控" },
+            { name: "力量", upright: "勇气,耐心,控制", reversed: "自我怀疑,软弱,无力感" },
+            { name: "隐士", upright: "内省,孤独,寻求真理", reversed: "孤立,逃避,拒绝帮助" },
+            { name: "命运之轮", upright: "命运,转折点,运气", reversed: "坏运气,阻力,无法控制" },
+            { name: "正义", upright: "公平,真理,因果", reversed: "不公正,偏见,不负责" },
+            { name: "倒吊人", upright: "牺牲,新视角,放手", reversed: "停滞,拖延,抗拒牺牲" },
+            { name: "死神", upright: "结束,转变,新生", reversed: "抗拒改变,停滞,恐惧" },
+            { name: "节制", upright: "平衡,调和,耐心", reversed: "不平衡,过度,缺乏节制" },
+            { name: "恶魔", upright: "束缚,物质主义,欲望", reversed: "解脱,释放,超越物质" },
+            { name: "塔", upright: "突然变化,启示,崩溃", reversed: "避免灾难,恐惧改变,压抑" },
+            { name: "星星", upright: "希望,灵感,宁静", reversed: "绝望,失望,缺乏信心" },
+            { name: "月亮", upright: "幻觉,恐惧,潜意识", reversed: "释放恐惧,真相显现,平静" },
+            { name: "太阳", upright: "快乐,成功,活力", reversed: "暂时挫折,过度自负,成功延迟" },
+            { name: "审判", upright: "觉醒,重生,内省", reversed: "自我怀疑,拒绝召唤,害怕改变" },
+            { name: "世界", upright: "完成,成就,旅行", reversed: "未完成,延迟,不满足" }
+        ];
+
+        // 牌阵数据
+        const spreads = {
+            single: {
+                name: "单张牌阵",
+                positions: ["当前状况"],
+                description: "此牌阵适合快速了解当前状况或简单问题的答案。它提供直接明了的指引，帮助你聚焦于当前最重要的方面。"
+            },
+            three: {
+                name: "三张牌阵",
+                positions: ["过去", "现在", "未来"],
+                description: "此牌阵展示时间线上的能量流动，帮助你理解过去如何影响现在，以及现在如何塑造未来。"
+            },
+            celtic: {
+                name: "凯尔特十字牌阵",
+                positions: ["现状", "挑战", "根源", "过去", "目标", "未来", "自我", "环境", "希望与恐惧", "结果"],
+                description: "这是最经典的塔罗牌阵之一，提供对问题的全面分析，涵盖过去、现在、未来以及内外在因素。"
+            },
+            relationship: {
+                name: "关系牌阵",
+                positions: ["你的感受", "对方的感受", "关系现状", "关系挑战", "潜在发展"],
+                description: "此牌阵专门用于分析人际关系，帮助你理解双方的情感、现状以及关系的未来可能性。"
+            },
+            career: {
+                name: "事业牌阵",
+                positions: ["当前工作状况", "职业优势", "职业挑战", "潜在机会", "建议"],
+                description: "此牌阵专注于职业发展问题，帮助你评估当前职业状况、识别机会与挑战，并获得职业建议。"
+            },
+            horseshoe: {
+                name: "马蹄铁牌阵",
+                positions: ["过去", "现在", "隐藏因素", "环境", "建议", "障碍", "结果"],
+                description: "此牌阵形似马蹄铁，提供对问题的全面视角，特别强调隐藏因素和环境对结果的影响。"
+            },
+            tree: {
+                name: "生命之树牌阵",
+                positions: ["王冠", "智慧", "理解", "慈悲", "力量", "美丽", "胜利", "荣耀", "基础", "王国"],
+                description: "基于卡巴拉生命之树概念的牌阵，探索灵性成长的不同层面，从神圣启示到物质世界的体现。"
+            },
+            year: {
+                name: "年度运势牌阵",
+                positions: ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+                description: "此牌阵展望未来一年的能量流动，帮助你为每个月的重点领域做好准备，把握机会，应对挑战。"
+            }
+        };
+
+        // DOM元素
+        const spreadTypeSelect = document.getElementById('spread-type');
+        const spreadDescription = document.getElementById('spread-description');
+        const spreadLayout = document.getElementById('spread-layout');
+        const cardsContainer = document.getElementById('cards-container');
+        const interpretation = document.getElementById('interpretation');
+        const drawButton = document.getElementById('draw-cards');
+        const historyList = document.getElementById('history-list');
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSpreadDescription();
+            loadHistory();
+        });
+
+        // 监听牌阵选择变化
+        spreadTypeSelect.addEventListener('change', updateSpreadDescription);
+
+        // 更新牌阵描述和布局
+        function updateSpreadDescription() {
+            const selectedSpread = spreadTypeSelect.value;
+            const spread = spreads[selectedSpread];
+            
+            spreadDescription.innerHTML = `
+                <h3>${spread.name}</h3>
+                <p>${spread.description}</p>
+            `;
+            
+            // 更新牌阵布局
+            spreadLayout.innerHTML = '';
+            spread.positions.forEach((position, index) => {
+                const slot = document.createElement('div');
+                slot.className = 'card-slot';
+                slot.textContent = `${index + 1}. ${position}`;
+                spreadLayout.appendChild(slot);
+            });
+        }
+
+        // 抽取塔罗牌
+        drawButton.addEventListener('click', function() {
+            const selectedSpread = spreadTypeSelect.value;
+            const question = document.getElementById('question').value;
+            const spread = spreads[selectedSpread];
+            
+            // 清空之前的牌
+            cardsContainer.innerHTML = '';
+            
+            // 随机抽取牌
+            const drawnCards = [];
+            const usedIndices = new Set();
+            
+            for (let i = 0; i < spread.positions.length; i++) {
+                let randomIndex;
+                do {
+                    randomIndex = Math.floor(Math.random() * tarotCards.length);
+                } while (usedIndices.has(randomIndex));
+                
+                usedIndices.add(randomIndex);
+                
+                const card = {...tarotCards[randomIndex]};
+                card.position = spread.positions[i];
+                card.isReversed = Math.random() > 0.5;
+                drawnCards.push(card);
+            }
+            
+            // 显示抽出的牌
+            drawnCards.forEach((card, index) => {
+                setTimeout(() => {
+                    createCardElement(card, index);
+                }, index * 300);
+            });
+            
+            // 生成解读
+            setTimeout(() => {
+                generateInterpretation(drawnCards, spread, question);
+                saveToHistory(drawnCards, spread, question);
+            }, drawnCards.length * 300 + 500);
+        });
+
+        // 创建牌元素
+        function createCardElement(card, index) {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'card';
+            cardElement.innerHTML = `
+                <div class="card-inner">
+                    <div class="card-front">
+                        <div>塔罗牌</div>
+                        <div>点击翻转</div>
+                    </div>
+                    <div class="card-back">
+                        <div class="card-name">${card.name}</div>
+                        <div class="card-position">${card.position}</div>
+                        <div>${card.isReversed ? '逆位' : '正位'}</div>
+                        <div class="card-meaning">${card.isReversed ? card.reversed : card.upright}</div>
+                    </div>
+                </div>
+            `;
+            
+            cardElement.addEventListener('click', function() {
+                this.classList.toggle('flipped');
+            });
+            
+            cardsContainer.appendChild(cardElement);
+        }
+
+        // 生成解读
+        function generateInterpretation(cards, spread, question) {
+            let interpretationHTML = `<h3>${spread.name}解读</h3>`;
+            
+            if (question) {
+                interpretationHTML += `<p><strong>您的问题:</strong> ${question}</p>`;
+            }
+            
+            interpretationHTML += `<div class="card-interpretations">`;
+            
+            cards.forEach(card => {
+                interpretationHTML += `
+                    <div class="card-interpretation">
+                        <h4>${card.position} - ${card.name} (${card.isReversed ? '逆位' : '正位'})</h4>
+                        <p>${card.isReversed ? card.reversed : card.upright}</p>
+                    </div>
+                `;
+            });
+            
+            interpretationHTML += `</div>`;
+            
+            // 添加整体建议
+            interpretationHTML += `
+                <div class="overall-advice">
+                    <h4>整体建议</h4>
+                    <p>${generateOverallAdvice(cards)}</p>
+                </div>
+            `;
+            
+            interpretation.innerHTML = interpretationHTML;
+        }
+
+        // 生成整体建议
+        function generateOverallAdvice(cards) {
+            const uprightCount = cards.filter(card => !card.isReversed).length;
+            const reversedCount = cards.filter(card => card.isReversed).length;
+            
+            if (reversedCount > uprightCount) {
+                return "当前牌阵中逆位牌较多，表明您可能面临一些挑战或阻碍。建议您审视当前状况，寻找内在的平衡，可能需要调整策略或改变视角。";
+            } else if (uprightCount > reversedCount) {
+                return "牌阵中正位牌占主导，表明能量流动顺畅，事情可能正朝着积极方向发展。继续保持当前路径，但也要注意潜在的风险。";
+            } else {
+                return "正位与逆位牌数量相当，表明当前处于一个平衡但可能充满矛盾的状态。建议您仔细权衡各方因素，寻找折中方案。";
+            }
+        }
+
+        // 保存到历史记录
+        function saveToHistory(cards, spread, question) {
+            const historyItem = {
+                date: new Date().toLocaleString(),
+                spread: spread.name,
+                question: question,
+                cards: cards.map(card => ({
+                    name: card.name,
+                    position: card.position,
+                    isReversed: card.isReversed
+                }))
+            };
+            
+            let history = JSON.parse(localStorage.getItem('tarotHistory') || '[]');
+            history.unshift(historyItem);
+            
+            // 只保留最近10次记录
+            if (history.length > 10) {
+                history = history.slice(0, 10);
+            }
+            
+            localStorage.setItem('tarotHistory', JSON.stringify(history));
+            loadHistory();
+        }
+
+        // 加载历史记录
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('tarotHistory') || '[]');
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<p>暂无历史记录</p>';
+                return;
+            }
+            
+            historyList.innerHTML = '';
+            
+            history.forEach(item => {
+                const historyItem = document.createElement('div');
+                historyItem.className = 'history-item';
+                
+                let cardsHTML = '';
+                item.cards.forEach(card => {
+                    cardsHTML += `<div>${card.position}: ${card.name} (${card.isReversed ? '逆位' : '正位'})</div>`;
+                });
+                
+                historyItem.innerHTML = `
+                    <div><strong>${item.date}</strong> - ${item.spread}</div>
+                    ${item.question ? `<div>问题: ${item.question}</div>` : ''}
+                    <div>${cardsHTML}</div>
+                `;
+                
+                historyList.appendChild(historyItem);
+            });
+        }
+    </script>
+</body>
+</html>
